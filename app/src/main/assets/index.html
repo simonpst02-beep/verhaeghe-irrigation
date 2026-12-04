@@ -616,6 +616,11 @@ body:has(#botFab:not([hidden])) main{padding-bottom:84px}
 @keyframes vpulse{50%{opacity:.7}}
 .ptvoice textarea{width:100%;margin-top:10px}
 .ptvoice .vres{margin-top:8px;font-size:14px}.ptvoice .vres li{margin:2px 0}.ptvoice .vres .bad{color:#c0392b}
+
+/* OT 99 : nettoyage / rangement */
+.ot99{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.ot99 #ptOt99{border-color:#19b3a6;color:#0f7f76}
+.ot99 #ptOt99.on{background:#19b3a6;color:#fff}
 </style>
 </head>
 <body>
@@ -794,6 +799,7 @@ body:has(#botFab:not([hidden])) main{padding-bottom:84px}
  </div>
  <div class="wizonly wizhd"><div class="wizdots" id="wizDots"></div><b id="wizT"></b><span class="tag" id="wizN"></span></div>
   <div class="ptinfo">
+   <div class="w ot99"><button type="button" class="ghost" id="ptOt99"><svg class="i"><use href="#i-box"/></svg>Nettoyage / rangement · OT 99</button><span class="tag">Sans client ni OT : atelier, dépôt, nettoyage, rangement.</span></div>
    <label>N° OT <span class="req">*</span><input id="ptOt" list="otNums" placeholder="Numéro d'ordre de travail" autocomplete="off"></label>
    <label>Client <span class="req">*</span><input id="ptCl" list="clients" placeholder="EARL Dupont…"></label>
    <label class="w">Chantier<input id="ptCh" list="chantiers" placeholder="Lieu, parcelle…"></label>
@@ -1555,6 +1561,7 @@ function parseHeures(txt){
  });
  // une seule plage horaire sans étape nommée → intervention
  if(!M.length){const T=[];let x;TIME.lastIndex=0;while((x=TIME.exec(t))){const v=toMin(x);if(v!=null)T.push(v)}if(T.length>=2&&T[1]>T[0])out.seg.inter={s:T[0],e:T[1]}}
+ if(!out.ot&&/\b(nettoyage|nettoye|rangement|range|ranger|atelier|depot)\b/.test(t)){out.ot='99';if(!out.ch)out.ch='Nettoyage / rangement'}
  return out;
  function lab(k){return {prep:'Préparation',trajet:'Trajet aller',inter:'Sur place',pause:'Pause',retour:'Trajet retour'}[k]}
  function cap(src,low){ // reprend l'écriture d'origine (majuscules, accents) si possible
@@ -1589,6 +1596,14 @@ function parseHeures(txt){
  $('#ptVoiceGo').addEventListener('click',fill);
  $('#ptVoiceX').addEventListener('click',()=>{box.hidden=true;ta.value='';res.innerHTML=''});
 }
+
+// OT 99 : temps sans client ni OT (nettoyage, rangement, atelier)
+{const b=$('#ptOt99'),CH99='Nettoyage / rangement';
+ const sv=(el,v)=>{el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))};
+ const upd=()=>b.classList.toggle('on',$('#ptOt').value.trim()==='99');
+ b.addEventListener('click',()=>{if($('#ptOt').value.trim()==='99'){sv($('#ptOt'),'');if($('#ptCh').value===CH99)sv($('#ptCh'),'')}
+  else{sv($('#ptOt'),'99');if(!$('#ptCh').value.trim())sv($('#ptCh'),CH99);toast('OT 99 : nettoyage / rangement')}upd()});
+ $('#ptOt').addEventListener('input',upd);setTimeout(upd,0);window.__ot99upd=upd}
 async function ptValidate(){
  {const miss=$('#ptOt').value.trim()||$('#ptCl').value.trim()?[]:[['#ptOt','le N° OT'],['#ptCl','le client']];
   if(miss.length){miss.forEach(([i])=>$(i).classList.add('need'));const f=$(miss[0][0]);f.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>f.focus(),300);return toast('Renseignez au moins le N° OT ou le client')}}
@@ -2145,7 +2160,7 @@ Fiches pannes pompage : ${PPANNES.map((p,i)=>i+': '+p.t).join(' ; ')}.`;
 
 
 /* ---------- Paramètres : mise à jour, affichage, sauvegarde ---------- */
-const APP_VERSION='2.9.1',APP_CODE=43,REPO='simonpst02-beep/verhaeghe-irrigation';
+const APP_VERSION='2.9.2',APP_CODE=44,REPO='simonpst02-beep/verhaeghe-irrigation';
 const IS_APK=!!window.AndroidApp;
 const APK_URL=`https://github.com/simonpst02-beep/verhaeghe-irrigation-maj/releases/download/derniere-version/Verhaeghe-Irrigation.apk`;
 const VER_URL=`https://raw.githubusercontent.com/${REPO}/main/version.json`;
